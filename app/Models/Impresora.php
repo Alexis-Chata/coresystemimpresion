@@ -15,10 +15,12 @@ class Impresora extends Model
         'nombre',
         'descripcion',
         'sede_id',
+        'line_spacing',
         'activo',
     ];
 
     protected $casts = [
+        'line_spacing' => 'integer',
         'activo' => 'boolean',
     ];
 

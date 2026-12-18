@@ -211,6 +211,7 @@ class ImprimirComprobante extends Component
 
             // 2. Configuración de la Impresora Térmica
             $font = ($serie->impresora === 'EPSON-TM-U220-Receipt') ? Printer::FONT_B : Printer::FONT_A;
+            $lineSpacing = \App\Models\Impresora::where('nombre', $serie->impresora)->value('line_spacing') ?? 65;
             $connector = new WindowsPrintConnector($serie->impresora);
             $printer = new Printer($connector);
             $formatter = new NumeroALetras();
@@ -219,7 +220,7 @@ class ImprimirComprobante extends Component
             foreach ($comprobantes as $comprobante) {
                 $printer->setJustification(Printer::JUSTIFY_CENTER);
                 $printer->setTextSize(1, 1);
-                // $printer->setLineSpacing(65);
+                $printer->setLineSpacing($lineSpacing);
                 $printer->setFont($font);
 
                 if (($comprobante->tipoDoc ?? '') === "00") {

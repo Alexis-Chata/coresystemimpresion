@@ -33,6 +33,13 @@ class ImpresoraResource extends Resource
                     ->maxLength(255),
                 Forms\Components\TextInput::make('sede_id')
                     ->numeric(),
+                Forms\Components\TextInput::make('line_spacing')
+                    ->label('Interlineado (dots ESC/POS)')
+                    ->numeric()
+                    ->default(65)
+                    ->minValue(0)
+                    ->maxValue(255)
+                    ->required(),
                 Forms\Components\Toggle::make('activo')
                     ->required(),
             ]);
@@ -47,6 +54,10 @@ class ImpresoraResource extends Resource
                 Tables\Columns\TextColumn::make('descripcion')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('sede_id')
+                    ->numeric()
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('line_spacing')
+                    ->label('Interlineado')
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\IconColumn::make('activo')
