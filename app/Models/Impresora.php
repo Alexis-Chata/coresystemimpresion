@@ -16,11 +16,15 @@ class Impresora extends Model
         'descripcion',
         'sede_id',
         'line_spacing',
+        'modo_impresion',
+        'font',
+        'font_size',
         'activo',
     ];
 
     protected $casts = [
         'line_spacing' => 'integer',
+        'font_size' => 'integer',
         'activo' => 'boolean',
     ];
 

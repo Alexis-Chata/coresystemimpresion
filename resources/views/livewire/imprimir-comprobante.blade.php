@@ -20,12 +20,13 @@
         <strong>⚠️ Error:</strong> {{ session('error') }}
     </div>
     @endif
-
-    @if (session()->has('message'))
-    <div class="p-4 text-sm text-success-600 bg-success-500/10 border border-success-500/20 rounded-xl">
-        <strong>✅ Éxito:</strong> {{ session('message') }}
+    <div>
+        @if (session()->has('message'))
+        <div class="p-4 text-sm text-success-600 bg-success-500/10 border border-success-500/20 rounded-xl">
+            <strong>✅ Éxito:</strong> {{ session('message') }}
+        </div>
+        @endif
     </div>
-    @endif
 
     <div class="flex justify-end">
         <x-filament::button type="button" icon="heroicon-m-plus" color="gray" size="sm" wire:click="abrirModalImpresora">

@@ -210,14 +210,39 @@ class ImprimirComprobante extends Component
             }
 
             // 2. Configuración de la Impresora Térmica
-            $font = ($serie->impresora === 'EPSON-TM-U220-Receipt') ? Printer::FONT_B : Printer::FONT_A;
-            $lineSpacing = \App\Models\Impresora::where('nombre', $serie->impresora)->value('line_spacing') ?? 65;
+            $impresoraConfig = \App\Models\Impresora::where('nombre', $serie->impresora)->first();
+            $fontConfig = $impresoraConfig->font ?? 'FONT_A';
+            $font = $fontConfig === 'FONT_B' ? Printer::FONT_B : Printer::FONT_A;
+            $lineSpacing = $impresoraConfig->line_spacing ?? 65;
+            $modoImpresion = $impresoraConfig->modo_impresion ?? 'escpos';
+            $fontSize = $impresoraConfig->font_size ?? 16;
+            $bitmapRenderer = $modoImpresion === 'bitimage' ? new \App\Services\TicketBitmapRenderer() : null;
             $connector = new WindowsPrintConnector($serie->impresora);
             $printer = new Printer($connector);
             $formatter = new NumeroALetras();
 
             // 3. Bucle de Impresión
             foreach ($comprobantes as $comprobante) {
+                if ($modoImpresion === 'bitimage') {
+                    $pngPath = $bitmapRenderer->render(
+                        $comprobante,
+                        $formatter,
+                        fn($cajon) => $this->calcular_digitos($cajon),
+                        $fontSize
+                    );
+                    try {
+                        $img = \Mike42\Escpos\EscposImage::load($pngPath, false);
+                        $printer->bitImage($img);
+                    } finally {
+                        if (is_file($pngPath)) {
+                            @unlink($pngPath);
+                        }
+                    }
+                    $printer->feed(2);
+                    $printer->cut();
+                    continue;
+                }
+
                 $printer->setJustification(Printer::JUSTIFY_CENTER);
                 $printer->setTextSize(1, 1);
                 $printer->setLineSpacing($lineSpacing);
@@ -332,8 +357,11 @@ class ImprimirComprobante extends Component
             la conexión con la impresora. Recuerda incluir esto al final de todos los archivos
             */
             $printer->close();
+            $infoFuente = $modoImpresion === 'bitimage'
+                ? "Modo: bitImage | Fuente: {$bitmapRenderer->getFontName()} ({$fontSize}px)"
+                : 'Modo: ESC/POS | Fuente: ' . ($font === Printer::FONT_B ? 'FONT_B' : 'FONT_A');
             session()->forget('error');
-            session()->flash('message', '¡Impresión completada con éxito!');
+            session()->flash('message', "¡Impresión completada con éxito! ({$infoFuente})");
         } catch (\Exception $e) {
             // Manejo de errores
             if ($printer) {
